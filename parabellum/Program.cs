@@ -4,34 +4,28 @@ using System.Threading;
 
 class Parabellum
 {
-
-    const string FileEncounters = "encounters.txt";
-    const string FileLeaderboard = "leaderboard.txt";
-    const string CreditsLine = "ASCII resources: asciiart.eu (free to use with credit)";
-
+    const string EncountersList = "encounters.txt"; // list of potential encounters
+    const string SaveFile = "userprogress.csv"; // user savefile, separated by commas ENCOUNTERCOUNT, CLASS, MONEY
     const int ScreenWidth = 80;
     const int TopHeight = 20;
-    const int BottomHeight = 8;
-    const int ScreenHeight = TopHeight + 1 + BottomHeight;
+    const int DividerHeight = 1;
+    const int BottomHeight = 9;
+    const int ScreenHeight = TopHeight + DividerHeight + BottomHeight;
     const int SpriteRows = 8;
-    const int MaxBarWidth = 50;
-    const int PlayerBarWidth = 30;
-    const int LogLines = 3;
-    const int MaxWrapLines = 6;
-    const int BoxWidth = 24;
+    const int MaxBarWidth = 35;
+    const int PlayerBarWidth = 20;
+    const int MaxWrapLines = 6; // idk if this is required?
     const int TypeDelayMs = 12;
-
     const int PlayerStartHp = 20;
-    const int MinMaxHp = 5;
     const int MinNameLength = 3;
     const int MaxNameLength = 12;
     const int EncountersToBoss = 6;
     const int ChoicesPerRound = 3;
-    const int MinPoolSize = EncountersToBoss + ChoicesPerRound;
-    const int MaxPool = 30;
+    const int MinPoolSize = EncountersToBoss + ChoicesPerRound; // consider removing
+    const int MaxPool = 30; // consider removing
     const int BossHp = 50;
-    const int BossIndex = 8;
-    const int RestHealAmount = 8;
+    const int BossIndex = 8; //check what this means?
+    const int PostCombatHeal = 8;
     const int GuardBlockPercent = 75;
     const int StartEnergy = 1;
 
@@ -89,14 +83,6 @@ class Parabellum
     const int PactMultiplier = 5;
     const int DieSides = 6;
     const int DieBackfire = 4;
-
-    const int ScorePerEncounter = 100;
-    const int ScorePerHp = 25;
-    const int ScoreVictoryBonus = 1000;
-    const int ScoreTurnPenalty = 5;
-    const int MaxScores = 200;
-    const int TopScoresShown = 10;
-
     static Random rng = new Random();
     static int lineCount = 0;
     static bool typingSkipped = false;
@@ -146,14 +132,6 @@ class Parabellum
     static bool pactDoomed = false;
     static int fightDamage = 0;
     static string[] combatLog = { "", "", "" };
-
-    static string[] lbName = new string[MaxScores];
-    static string[] lbClass = new string[MaxScores];
-    static int[] lbScore = new int[MaxScores];
-    static string[] lbResult = new string[MaxScores];
-    static int[] lbOrder = new int[MaxScores];
-    static int lbCount = 0;
-
     static string[] itemName = { "Health Potion", "Bomb Flask", "Berserker Pact", "Fate Die" };
     static string[] itemDesc =
     {
@@ -170,7 +148,7 @@ class Parabellum
         "",
         "Basic strike, " + SlashDamage + " dmg",
         "Strong strike, " + OverpowerDamage + " dmg",
-        "Next attack x" + RoarMultiplier,
+        "Next attack damage x" + RoarMultiplier,
         "Block " + ShieldReduce + " dmg for " + ShieldTurns + " turns",
         "ULTIMATE, " + ExecutionerDamage + " dmg"
     };
@@ -237,13 +215,14 @@ class Parabellum
             @"/  |_____|  \",
             @"   /|   |\" },
         new string[] {
-            @"   /\_/\",
-            @"  / o o \____",
-            @" (  =^=      \",
-            @"  \ ______    )",
-            @"  / /    \ \_/",
-            @" / /      \ \",
-            @"(_/        \_)" },
+            @"    /\_/\",
+            @"   / o o \____",
+            @"  (  =^=      \",
+            @"   \ ______    )",
+            @"   / /    \ \_/",
+            @"  / /      \ \",
+            @" / /        \ \",
+            @"(_/          \_)" },
         new string[] {
             @"     _______",
             @"    /       \",
@@ -273,7 +252,7 @@ class Parabellum
             @"   |__|   |__|" },
         new string[] {
             @"   |\_     _/|",
-            @"   | \_ _/ | |",
+            @"   |  \_ _/  |",
             @"   \  (X X)  /",
             @"    | \___/ |",
             @"  __|/|||||\|__",
@@ -287,15 +266,17 @@ class Parabellum
             @"     \  v  /",
             @"    /|`---'|\",
             @"   / |     | \",
-            @"  /__|_____|__\" },
+            @"  /__|_____|__\",
+            @" /   |     |   \"},
         new string[] {
             @"      .---.",
             @"     /     \",
-            @"    | - -   |",
+            @"    |  - -  |",
             @"     \ ___ /",
             @"   __/|   |\__",
             @"  /   | $ |   \",
-            @" /____|___|____\" },
+            @" /____|___|____\",
+            @"/_____|___|_____\"},
         new string[] {
             @"        *",
             @"       /|\",
@@ -303,7 +284,8 @@ class Parabellum
             @"    _/__|__\_",
             @"   |  .-*-.  |",
             @"   |__|___|__|",
-            @"   /_________\" }
+            @"   /_________\",
+            @"  /___________\",}
     };
 
     static string[] skullArt =
@@ -420,7 +402,7 @@ class Parabellum
         "An encounter never repeats within one run.",
         "You start with " + PlayerStartHp + " HP. Death is PERMANENT: you restart from zero.",
         "You always act first in a fight.",
-        "Winning a fight heals you for " + RestHealAmount + " HP."
+        "Winning a fight heals you for " + PostCombatHeal + " HP."
     };
 
     static string[] tutorialWarrior =
@@ -464,7 +446,7 @@ class Parabellum
         {
             if (!Console.IsOutputRedirected)
             {
-                Console.SetWindowSize(ScreenWidth, 30);
+                Console.SetWindowSize(ScreenWidth, ScreenHeight);
             }
         }
         catch
@@ -496,8 +478,8 @@ class Parabellum
         Console.WriteLine(@"      /        \   /~~~~\         /______\___|_|__|  |__|  |__|  |__|  |_|_|__/______\       /        \");
         Console.WriteLine(@"     /          \ /      \        | ___  |  |  ||  |  ||  |  ||  |  ||  |  |  | ___ |       /          \    /\");
         Console.WriteLine(@"    /            \        \       ||   | |__|__||__|__||__|__||__|__||__|__|__||   ||      /            \  /~~\");
-        Console.WriteLine(@"   /              \        \      ||___|   |   /\   |  |   |   |   |   |   |  ||   ||     /              \/    \");
-        Console.WriteLine(@"  /                \        \ ___ ||___|___|__/__\__|__|___|___|___|___|___|__||___||____/                \     \");
+        Console.WriteLine(@"   /              \        \      ||___| |  |  |  |  |   |   |   |   |   |  ||||   ||     /              \/    \");
+        Console.WriteLine(@"  /                \        \ ___ ||___|_|__|__|__|__|___|___|___|___|___|__||||___||____/                \     \");
         Console.WriteLine(@" /                  \       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |                  \     \");
         Console.WriteLine(@"/                    \      |__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|                   \     \");
         Console.WriteLine(@"_________________________/_________________________________________________________________\____________________________");
@@ -524,16 +506,16 @@ class Parabellum
         poolCount = EncounterPool();
         if (poolCount < MinPoolSize)
         {
-            Console.WriteLine($"{FileEncounters} needs at least {MinPoolSize} valid lines, found {poolCount}.");
+            Console.WriteLine($"{EncountersList} needs at least {MinPoolSize} valid lines, found {poolCount}.");
             return;
         }
 
         bool running = true;
         while (running)
         {
-            ShowTitleScreen();
+            ShowIntroScreen();
             Console.WriteLine();
-            OutLine(Center("[1] New Game       [2] Leaderboard       [3] Quit"), ConsoleColor.White);
+            OutLine(Center("[1] New Game       [2] Load Game       [3] Quit"), ConsoleColor.White);
             Console.WriteLine();
             int choice = GetPlayerInput("  > ", 1, 3);
 
@@ -543,7 +525,7 @@ class Parabellum
                     PlayRun();
                     break;
                 case 2:
-                    LeaderboardMenu();
+                    LoadSaveFiles();
                     break;
                 case 3:
                     running = false;
@@ -749,8 +731,7 @@ class Parabellum
         string margin = Spaces((ScreenWidth - widest) / 2);
         for (int r = 0; r < SpriteRows; r++)
         {
-            if (r < sprite.Length) { OutLine(margin + sprite[r], ConsoleColor.Cyan); }
-            else { Nl(); }
+            OutLine(margin + sprite[r], ConsoleColor.Cyan); 
         }
     }
 
@@ -771,35 +752,6 @@ class Parabellum
         s = s + $"Potions: {inventory[ItemPotion]}";
         return s;
     }
-
-    static void ShowTitleScreen()
-    {
-        ClearScreen();
-        
-        string[] titleArt =
-        {
-            @" ____  " + @"    _    " + @" ____  " + @"    _    " + @" ____  " + @" _____ " + @" _     " + @" _     " + @" _   _ " + @" __  __ ",
-            @"|  _ \ " + @"   / \   " + @"|  _ \ " + @"   / \   " + @"| __ ) " + @"| ____|" + @"| |    " + @"| |    " + @"| | | |" + @"|  \/  |",
-            @"| |_) |" + @"  / _ \  " + @"| |_) |" + @"  / _ \  " + @"|  _ \ " + @"|  _|  " + @"| |    " + @"| |    " + @"| | | |" + @"| |\/| |",
-            @"|  __/ " + @" / ___ \ " + @"|  _ < " + @" / ___ \ " + @"| |_) |" + @"| |___ " + @"| |___ " + @"| |___ " + @"| |_| |" + @"| |  | |",
-            @"|_|    " + @"/_/   \_\" + @"|_| \_\" + @"/_/   \_\" + @"|____/ " + @"|_____|" + @"|_____|" + @"|_____|" + @" \___/ " + @"|_|  |_|"
-        };
-
-        Nl(); Nl(); Nl();
-        for (int i = 0; i < titleArt.Length; i++)
-        {
-            OutLine(Center(titleArt[i]), ConsoleColor.Red);
-        }
-        Nl();
-        OutLine(Center("<<<====[  A Turn-Based Medieval RPG  ]====>>>"), ConsoleColor.Yellow);
-        OutLine(Center("para bellum  -  prepare for war"), ConsoleColor.DarkGray);
-        Nl();
-        OutLine(Center("Choose a Warrior or a Mage. Every run is different."), ConsoleColor.Gray);
-        OutLine(Center("Death is permanent."), ConsoleColor.Gray);
-        Nl(); Nl();
-        OutLine(Center(CreditsLine), ConsoleColor.DarkGray);
-    }
-
     static void LoadPlayer()
     {
         ClearScreen();
@@ -892,4 +844,4 @@ class Parabellum
         Console.WriteLine();
         WaitEnter(margin + "[Press ENTER to continue]");
     }
-    
+}
