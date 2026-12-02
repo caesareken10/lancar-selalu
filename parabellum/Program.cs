@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Threading;
 
-class Parabellum
+class Program
 {
+    const string SaveFile = "userprogress.csv";
     const string EncountersList = "encounters.txt"; // list of potential encounters
-    const string SaveFile = "userprogress.csv"; // user savefile, separated by commas ENCOUNTERCOUNT, CLASS, ITEMCOUNT
     const int ScreenWidth = 80;
     const int TopHeight = 20;
     const int DividerHeight = 1;
@@ -21,7 +21,7 @@ class Parabellum
     const int MaxNameLength = 12;
     const int EncountersToBoss = 6;
     const int ChoicesPerRound = 3;
-    const int MinPoolSize = EncountersToBoss + ChoicesPerRound; // consider removing
+    const int MinPoolSize = EncountersToBoss * ChoicesPerRound; // consider removing
     const int MaxPool = 30; // consider removing
     const int BossHp = 50;
     const int BossIndex = 8; //check what this means?
@@ -377,7 +377,8 @@ class Parabellum
     {
         "Malachar crashes to the ground. The keep falls silent.",
         "You plant your blade in the stone and raise your fist to the dawn.",
-        "The war is over. But the songs of the warrior who prepared for it will last forever."
+        "The war is over.",
+        "But the songs of the warrior who prepared for it will last forever."
     };
 
     static string[] mageEndingLines =
@@ -843,22 +844,267 @@ class Parabellum
     }
     static void WarriorEndingSequence()
     {
-        for (int i=0 ; i<warriorEndingLines.Length ; i++)
+        for (int i = 0; i < warriorEndingLines.Length; i++)
         {
-            Console.WriteLine(warriorEndingLines[i]);
-            Console.ReadLine();
-            Console.Clear();
+            DrawBox("WARRIOR ENDING", new string[] { warriorEndingLines[i] });
         }
     }
-    
+
     static void MageEndingSequence()
     {
-        for (int i=0 ; i<mageEndingLines.Length ; i++)
+        for (int i = 0; i < mageEndingLines.Length; i++)
         {
-            Console.WriteLine(mageEndingLines[i]);
-            Console.ReadLine();
-            Console.Clear();
+            DrawBox("MAGE ENDING", new string[] { mageEndingLines[i] });
         }
-        
+    }
+
+static void PrepareSampleFiles()
+{
+    if (!File.Exists(EncountersList))
+    {
+        string[] sampleEncounters =
+        {
+            "0;Wandering Smith;A traveling smith offers to improve your weapon.;0;9;0;1;-1",
+            "1;Forest Healer;A healer offers to restore your strength.;0;9;0;1;-1",
+            "2;Old Knight;An old knight offers to train you.;0;9;0;1;-1",
+            "3;Goblin;A goblin jumps out from the bushes.;10;0;10;3;0",
+            "4;Bone Soldier;An undead soldier blocks your path.;12;1;12;4;1",
+            "5;Giant Spider;A giant spider approaches.;14;2;14;4;2",
+            "6;Bandit;A bandit demands your belongings.;16;3;16;5;3",
+            "7;Dire Wolf;A dire wolf growls at you.;18;4;18;6;0",
+            "8;Stone Golem;A stone golem rises from the ground.;20;5;20;7;1",
+            "9;Forest Merchant;A merchant offers a mysterious deal.;0;9;0;1;-1",
+            "10;Traveling Monk;A monk offers to restore your health.;0;9;0;1;-1",
+            "11;Cursed Altar;A strange altar offers forbidden power.;0;9;0;1;-1",
+            "12;Skeleton Archer;An archer aims at you.;12;6;12;5;2",
+            "13;Cave Troll;A troll blocks the cave entrance.;22;7;22;7;3",
+            "14;Wraith;A ghost emerges from the mist.;16;8;16;6;0",
+            "15;Dark Knight;A knight challenges you.;20;5;20;8;1",
+            "16;Wild Beast;A beast charges toward you.;18;4;18;7;2",
+            "17;Ancient Guardian;An ancient guardian awakens.;24;10;24;8;3"
+        };
+
+        File.WriteAllLines(EncountersList, sampleEncounters);
     }
 }
+
+static int EncounterPool()
+{
+    int count = 0;
+
+    if (!File.Exists(EncountersList))
+    {
+        return 0;
+    }
+
+    string[] lines = File.ReadAllLines(EncountersList);
+
+    for (int i = 0; i < lines.Length; i++)
+    {
+        string[] data = lines[i].Split(';');
+
+        if (data.Length != 8)
+        {
+            continue;
+        }
+
+        int type;
+        int hp;
+        int sprite;
+        int maxHp;
+        int damage;
+        int drop;
+
+        bool valid =
+            int.TryParse(data[0], out type) &&
+            int.TryParse(data[3], out hp) &&
+            int.TryParse(data[4], out sprite) &&
+            int.TryParse(data[5], out maxHp) &&
+            int.TryParse(data[6], out damage) &&
+            int.TryParse(data[7], out drop);
+
+        if (!valid)
+        {
+            continue;
+        }
+
+        if (count >= MaxPool)
+        {
+            break;
+        }
+
+        if (sprite < 0 || sprite >= sprites.Length)
+        {
+            continue;
+        }
+
+        if (hp < 0 || maxHp < 0 || damage < 0)
+        {
+            continue;
+        }
+
+        encType[count] = type;
+        encName[count] = data[1].Trim();
+        encDesc[count] = data[2].Trim();
+        encHp[count] = hp;
+        encSprite[count] = sprite;
+        encMaxHp[count] = maxHp;
+        encDmg[count] = damage;
+        encDrop[count] = drop;
+        encUsed[count] = false;
+
+        count++;
+    }
+
+    return count;
+}
+
+static void SaveGame()
+    {
+        string[] data = new string[11 + poolCount];
+
+        data[0] = playerName;
+        data[1] = playerClass.ToString();
+        data[2] = playerHp.ToString();
+        data[3] = playerMaxHp.ToString();
+        data[4] = damageBonus.ToString();
+        data[5] = encountersDone.ToString();
+        data[6] = totalTurns.ToString();
+
+        for (int i = 0; i < ItemCount; i++)
+        {
+            data[7 + i] = inventory[i].ToString();
+        }
+
+        for (int i = 0; i< poolCount; i++)
+        {
+            data[11 + i] = encUsed[i].ToString();
+        }
+
+        string saveData = string.Join(",", data);
+        File.WriteAllText(SaveFile, saveData);
+        Console.WriteLine("Game saved successfully!");
+    }
+
+    static void LoadSaveFiles()
+{
+    if (!File.Exists(SaveFile))
+    {
+        Console.WriteLine("No save file found!");
+        Console.ReadLine();
+        return;
+    }
+
+    string saveData = File.ReadAllText(SaveFile);
+    string[] data = saveData.Split(',');
+
+    if (data.Length != 11 + poolCount || string.IsNullOrWhiteSpace(data[0]))
+    {
+        Console.WriteLine("Save file is invalid!");
+        Console.ReadLine();
+        return;
+    }
+
+    int loadedClass = 0;
+    int loadedHp = 0;
+    int loadedMaxHp = 0;
+    int loadedDamage = 0;
+    int loadedEncounters = 0;
+    int loadedTurns = 0;
+
+    bool valid =
+        int.TryParse(data[1], out loadedClass) &&
+        int.TryParse(data[2], out loadedHp) &&
+        int.TryParse(data[3], out loadedMaxHp) &&
+        int.TryParse(data[4], out loadedDamage) &&
+        int.TryParse(data[5], out loadedEncounters) &&
+        int.TryParse(data[6], out loadedTurns);
+
+    if (!valid ||
+        (loadedClass != ClassWarrior && loadedClass != ClassMage) ||
+        loadedHp < 0 ||
+        loadedMaxHp <= 0 ||
+        loadedHp > loadedMaxHp ||
+        loadedEncounters < 0 ||
+        loadedEncounters > EncountersToBoss ||
+        loadedTurns < 0)
+    {
+        Console.WriteLine("Save file contains invalid data!");
+        Console.ReadLine();
+        return;
+    }
+
+    int[] loadedInventory = new int[ItemCount];
+
+    for (int i = 0; i < ItemCount; i++)
+    {
+        if (!int.TryParse(data[7 + i], out loadedInventory[i]) ||
+            loadedInventory[i] < 0)
+        {
+            Console.WriteLine("Invalid inventory data!");
+            Console.ReadLine();
+            return;
+        }
+    }
+
+    bool[] loadedEncounters = new bool[poolCount];
+
+    for (int i = 0; i < poolCount; i++)
+    {
+        if (!bool.TryParse(data[11 + i], out loadedEncounters[i]))
+        {
+            Console.WriteLine("Invalid encounter data!");
+            Console.ReadLine();
+            return;
+        }
+    }
+
+    playerName = data[0];
+    playerClass = loadedClass;
+    playerHp = loadedHp;
+    playerMaxHp = loadedMaxHp;
+    damageBonus = loadedDamage;
+    encountersDone = loadedEncounters;
+    totalTurns = loadedTurns;
+
+    for (int i = 0; i < ItemCount; i++)
+    {
+        inventory[i] = loadedInventory[i];
+    }
+
+    for (int i = 0; i < poolCount; i++)
+    {
+        encUsed[i] = loadedEncounters[i];
+    }
+
+    Console.WriteLine("Game loaded successfully!");
+    Console.ReadLine();
+
+    bool won = RunGameLoop();
+
+    if (won)
+    {
+        if (playerClass == ClassWarrior)
+        {
+            WarriorEndingSequence();
+        }
+        else
+        {
+            MageEndingSequence();
+        }
+    }
+    else
+    {
+        string[] deathLines =
+        {
+            "Your journey ends here. Deaths are permanent, the road begins anew."
+        };
+
+        DisplayDialogue(deathLines, "YOU HAVE FALLEN", skullArt, -1, 0);
+    }
+
+    FinishRun(won);
+}
+
+}
+
