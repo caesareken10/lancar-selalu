@@ -1,10 +1,9 @@
 using System;
 using System.IO;
-using System.Threading;
 
 class Program
 {
-    const string SaveFile = "userprogress.csv";
+    const string SaveFile = "userprogress.csv"; // saves user data separated by commas, NAME, 
     const string EncountersList = "encounters.txt"; // list of potential encounters
     const int ScreenWidth = 80;
     const int TopHeight = 20;
@@ -15,7 +14,6 @@ class Program
     const int MaxBarWidth = 40;
     const int PlayerBarWidth = 20;
     const int MaxWrapLines = 6; // idk if this is required?
-    const int TypeDelayMs = 12;
     const int PlayerStartHp = 20;
     const int MinNameLength = 3;
     const int MaxNameLength = 12;
@@ -24,7 +22,6 @@ class Program
     const int MinPoolSize = EncountersToBoss * ChoicesPerRound; // consider removing
     const int MaxPool = 30; // consider removing
     const int BossHp = 50;
-    const int BossIndex = 8; //check what this means?
     const int PostCombatHeal = 8;
     const int GuardBlockPercent = 75;
     const int StartEnergy = 1;
@@ -37,15 +34,6 @@ class Program
     const int ItemPact = 2;
     const int ItemDie = 3;
     const int ItemCount = 4;
-
-    const int ModeCore = 0;
-    const int ModeWarriorMoves = 1;
-    const int ModeMageCast = 2;
-    const int ModeMessage = 3;
-
-    const int ResultDeclined = 0;
-    const int ResultDone = 1;
-    const int ResultDied = 2;
 
     const int EnemyKinds = 9;
     const int PatternLength = 4;
@@ -78,9 +66,7 @@ class Program
     const int PactMultiplier = 5;
     const int DieSides = 6;
     const int DieBackfire = 4;
-    static Random rng = new Random();
     static int lineCount = 0;
-    static bool typingSkipped = false;
 
     static string playerName = "";
     static int playerClass = ClassWarrior;
@@ -454,46 +440,38 @@ class Program
     static void ShowIntroScreen()
     {
         Console.Clear();
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine(@"                              ####   ###  ####   ###  ####  ##### #     #     #   # #   #");
-        Console.WriteLine(@"                              #   # #   # #   # #   # #   # #     #     #     #   # ## ##");
-        Console.WriteLine(@"                              ####  ##### ####  ##### ####  ####  #     #     #   # # # #");
-        Console.WriteLine(@"                              #     #   # #  #  #   # #   # #     #     #     #   # #   #");
-        Console.WriteLine(@"                              #     #   # #   # #   # ####  ##### ##### #####  ###  #   #");
-        Console.ResetColor();
         Console.WriteLine();
-        Console.WriteLine(@"                                                          |>");
-        Console.WriteLine(@"                                                          A");
-        Console.WriteLine(@"                                                         | |");
-        Console.WriteLine(@"                                                        |   |");
-        Console.WriteLine(@"          /\                         <|                |     |                    |>             /\");
-        Console.WriteLine(@"         /  \                        /\               |       |                  /\             /  \");
-        Console.WriteLine(@"        /~~~~\       /\             /  \      |>     |         |         <|     /  \           /~~~~\");
-        Console.WriteLine(@"       /      \     /  \           /    \     |_____|___________|_________|    /    \         /      \");
-        Console.WriteLine(@"      /        \   /~~~~\         /______\___|_|__|  |__|  |__|  |__|  |_|_|__/______\       /        \");
-        Console.WriteLine(@"     /          \ /      \        | ___  |  |  ||  |  ||  |  ||  |  ||  |  |  | ___ |       /          \    /\");
-        Console.WriteLine(@"    /            \        \       ||   | |__|__||__|__||__|__||__|__||__|__|__||   ||      /            \  /~~\");
-        Console.WriteLine(@"   /              \        \      ||___| |  |  |  |  |   |   |   |   |   |  ||||   ||     /              \/    \");
-        Console.WriteLine(@"  /                \        \ ___ ||___|_|__|__|__|__|___|___|___|___|___|__||||___||____/                \     \");
-        Console.WriteLine(@" /                  \       |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |                  \     \");
-        Console.WriteLine(@"/                    \      |__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|__|                   \     \");
-        Console.WriteLine(@"_________________________/_________________________________________________________________\____________________________");
-        Console.WriteLine(@"                         _/~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\_");
-        Console.WriteLine(@"                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        Console.WriteLine(@"            ####   ###  ####   ###  ####  ##### #     #     #   # #   #");
+        Console.WriteLine(@"            #   # #   # #   # #   # #   # #     #     #     #   # ## ##");
+        Console.WriteLine(@"            ####  ##### ####  ##### ####  ####  #     #     #   # # # #");
+        Console.WriteLine(@"            #     #   # #  #  #   # #   # #     #     #     #   # #   #");
+        Console.WriteLine(@"            #     #   # #   # #   # ####  ##### ##### #####  ###  #   #");
         Console.WriteLine();
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine(@"                                      +------------------------------------+");
-        Console.WriteLine(@"                                      |                                    |");
-        Console.WriteLine(@"                                      |       Press Enter to Continue      |");
-        Console.WriteLine(@"                                      |                                    |");
-        Console.WriteLine(@"                                      +------------------------------------+");
-        Console.ResetColor();
+        Console.WriteLine(@"                                       |>");
+        Console.WriteLine(@"                                       A");
+        Console.WriteLine(@"                                      | |");
+        Console.WriteLine(@"                                     |   |");
+        Console.WriteLine(@"                    <|              |     |              |>");
+        Console.WriteLine(@"                    /\             |       |             /\");
+        Console.WriteLine(@"             |>    /  \     |>    |         |    <|     /  \");
+        Console.WriteLine(@"             |_____|__|_____|____|___________|____|_____|__|__");
+        Console.WriteLine(@"             | ___ |  |  ||  |  ||  |  ||  |  ||  |  | ___ |");
+        Console.WriteLine(@"             ||   ||__|__||__|__||__|__||__|__||__|__||   ||");
+        Console.WriteLine(@"             ||___||  |  ||  |  ||  |  ||  |  ||  |  ||___||");
+        Console.WriteLine(@"        _____|_____|__|__||__|__||__|__||__|__||__|__|_____|");
+        Console.WriteLine(@"        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        Console.WriteLine();
+        Console.WriteLine(@"                  +------------------------------------+");
+        Console.WriteLine(@"                  |                                    |");
+        Console.WriteLine(@"                  |       Press Enter to Continue      |");
+        Console.WriteLine(@"                  |                                    |");
+        Console.WriteLine(@"                  +------------------------------------+");
         Console.ReadLine();
     }
 
     static void Main()
     {
-        Console.Title = "PARABELLUM";
+        Console.Title = "PARABELLUM"; // nama console popoutnya
         SetupConsole();
         ShowIntroScreen();
 
@@ -502,15 +480,16 @@ class Program
         if (poolCount < MinPoolSize)
         {
             Console.WriteLine($"{EncountersList} needs at least {MinPoolSize} valid lines, found {poolCount}.");
+            Console.WriteLine("Press Enter to exit.");
+            Console.ReadLine();
             return;
         }
 
         bool running = true;
         while (running)
         {
-            ShowIntroScreen();
-            Console.WriteLine();
-            OutLine(Center("[1] New Game       [2] Load Game       [3] Quit"), ConsoleColor.White);
+            ClearScreen();
+            OutLine(Center("[1] New Game       [2] Load Game       [3] Quit"));
             Console.WriteLine();
             int choice = GetPlayerInput("  > ", 1, 3);
 
@@ -553,11 +532,9 @@ class Program
         lineCount = 0;
     }
 
-    static void Out(string text, ConsoleColor color)
+    static void Out(string text)
     {
-        Console.ForegroundColor = color;
         Console.Write(text);
-        Console.ResetColor();
     }
 
     static void Nl()
@@ -566,10 +543,10 @@ class Program
         lineCount = lineCount + 1;
     }
 
-    static void OutLine(string text, ConsoleColor color)
+    static void OutLine(string text)
     {
-        Out(text, color);
-        Nl();
+        Console.WriteLine(text);
+        lineCount = lineCount + 1;
     }
 
     static void PadTo(int rows)
@@ -607,41 +584,13 @@ class Program
 
     static void WaitEnter(string message)
     {
-        Out(message, ConsoleColor.DarkGray);
+        Out(message);
         Console.ReadLine();
     }
-
-    static int ToInt(string text)
-    {
-        int value;
-        if (int.TryParse(text, out value)) { return value; }
-        return 0;
-    }
-
     static string ClassName()
     {
         if (playerClass == ClassWarrior) { return "Warrior"; }
         return "Mage";
-    }
-
-    static void TypeText(string text, int index)
-    {
-        if (index >= text.Length) { return; }
-
-        Console.Write(text[index]);
-        if (!typingSkipped)
-        {
-            if (Console.KeyAvailable)
-            {
-                Console.ReadKey(true);
-                typingSkipped = true;
-            }
-            else
-            {
-                Thread.Sleep(TypeDelayMs);
-            }
-        }
-        TypeText(text, index + 1);
     }
 
     static string[] WrapText(string text, int width)
@@ -687,27 +636,18 @@ class Program
     }
 
     static void DrawHpBar(int hp, int maxHp, int width)
-    {
-        if (hp < 0) { hp = 0; }
-        int filled = 0;
-        int percent = 0;
-        if (maxHp > 0)
-        {
-            filled = hp * width / maxHp;
-            percent = hp * 100 / maxHp;
-        }
-        if (hp > 0 && filled == 0) { filled = 1; }
-        if (filled > width) { filled = width; }
+{
+    if (hp < 0) { hp = 0; }
+    int filled = 0;
+    if (maxHp > 0) { filled = hp * width / maxHp; }
+    if (hp > 0 && filled == 0) { filled = 1; }
+    if (filled > width) { filled = width; }
 
-        ConsoleColor color = ConsoleColor.Green;
-        if (percent <= 50) { color = ConsoleColor.Yellow; }
-        if (percent <= 25) { color = ConsoleColor.Red; }
-
-        Out("[", ConsoleColor.Gray);
-        Out(new string('#', filled), color);
-        Out(new string('-', width - filled), ConsoleColor.DarkGray);
-        Out("]", ConsoleColor.Gray);
-    }
+    Out("[");
+    Out(new string('#', filled));
+    Out(new string('-', width - filled));
+    Out("]");
+}
 
     static int BarWidthFor(int maxHp, int cap)
     {
@@ -726,7 +666,7 @@ class Program
         string margin = Spaces((ScreenWidth - widest) / 2);
         for (int r = 0; r < SpriteRows; r++)
         {
-            OutLine(margin + sprite[r], ConsoleColor.Cyan); 
+            OutLine(margin + sprite[r]); 
         }
     }
 
@@ -750,7 +690,7 @@ class Program
     static void LoadPlayer()
     {
         ClearScreen();
-        OutLine(Center("=== CREATE YOUR HERO ==="), ConsoleColor.Yellow);
+        OutLine(Center("=== CREATE YOUR HERO ==="));
         Nl();
 
         string name = "";
@@ -827,20 +767,16 @@ class Program
 
         ClearScreen();
         for (int i = 0; i < topPad; i++) { Console.WriteLine(); }
-        OutLine(margin + "+" + new string('-', width) + "+", ConsoleColor.Yellow);
-        OutLine(margin + "|" + PadCenter(title, width).PadRight(width) + "|", ConsoleColor.Yellow);
-        OutLine(margin + "+" + new string('-', width) + "+", ConsoleColor.Yellow);
+        OutLine(margin + "+" + new string('-', width) + "+");
+        OutLine(margin + "|" + PadCenter(title, width).PadRight(width) + "|");
+        OutLine(margin + "+" + new string('-', width) + "+");
         for (int i = 0; i < lines.Length; i++)
         {
-            OutLine(margin + "| " + lines[i].PadRight(width - 2) + " |", ConsoleColor.White);
+            OutLine(margin + "| " + lines[i].PadRight(width - 2) + " |");
         }
-        OutLine(margin + "+" + new string('-', width) + "+", ConsoleColor.Yellow);
+        OutLine(margin + "+" + new string('-', width) + "+");
         Console.WriteLine();
         WaitEnter(margin + "[Press ENTER to continue]");
-    }
-    static void endCredits()
-    {
-        
     }
     static void WarriorEndingSequence()
     {
@@ -908,25 +844,20 @@ static int EncounterPool()
             continue;
         }
 
-        int type;
-        int hp;
-        int sprite;
-        int maxHp;
-        int damage;
-        int drop;
+    int type = 0, hp = 0, sprite = 0, maxHp = 0, damage = 0, drop = 0;
 
-        bool valid =
-            int.TryParse(data[0], out type) &&
-            int.TryParse(data[3], out hp) &&
-            int.TryParse(data[4], out sprite) &&
-            int.TryParse(data[5], out maxHp) &&
-            int.TryParse(data[6], out damage) &&
-            int.TryParse(data[7], out drop);
+    bool valid =
+        int.TryParse(data[0], out type) &&
+        int.TryParse(data[3], out hp) &&
+        int.TryParse(data[4], out sprite) &&
+        int.TryParse(data[5], out maxHp) &&
+        int.TryParse(data[6], out damage) &&
+        int.TryParse(data[7], out drop);
 
-        if (!valid)
-        {
-            continue;
-        }
+    if (!valid)
+    {
+        continue;
+    }
 
         if (count >= MaxPool)
         {
@@ -955,7 +886,6 @@ static int EncounterPool()
 
         count++;
     }
-
     return count;
 }
 
@@ -986,7 +916,7 @@ static void SaveGame()
         Console.WriteLine("Game saved successfully!");
     }
 
-    static void LoadSaveFiles()
+static void LoadSaveFiles()
 {
     if (!File.Exists(SaveFile))
     {
@@ -1012,13 +942,13 @@ static void SaveGame()
     int loadedEncounters = 0;
     int loadedTurns = 0;
 
-    bool valid =
-        int.TryParse(data[1], out loadedClass) &&
-        int.TryParse(data[2], out loadedHp) &&
-        int.TryParse(data[3], out loadedMaxHp) &&
-        int.TryParse(data[4], out loadedDamage) &&
-        int.TryParse(data[5], out loadedEncounters) &&
-        int.TryParse(data[6], out loadedTurns);
+   bool valid =
+    int.TryParse(data[1], out loadedClass) &&
+    int.TryParse(data[2], out loadedHp) &&
+    int.TryParse(data[3], out loadedMaxHp) &&
+    int.TryParse(data[4], out loadedDamage) &&
+    int.TryParse(data[5], out loadedEncounters) &&
+    int.TryParse(data[6], out loadedTurns);
 
     if (!valid ||
         (loadedClass != ClassWarrior && loadedClass != ClassMage) ||
@@ -1047,11 +977,10 @@ static void SaveGame()
         }
     }
 
-    bool[] loadedEncounters = new bool[poolCount];
-
+    bool[] loadedUsed = new bool[poolCount];
     for (int i = 0; i < poolCount; i++)
     {
-        if (!bool.TryParse(data[11 + i], out loadedEncounters[i]))
+        if (!bool.TryParse(data[11 + i], out loadedUsed[i]))
         {
             Console.WriteLine("Invalid encounter data!");
             Console.ReadLine();
@@ -1074,7 +1003,7 @@ static void SaveGame()
 
     for (int i = 0; i < poolCount; i++)
     {
-        encUsed[i] = loadedEncounters[i];
+        encUsed[i] = loadedUsed[i];
     }
 
     Console.WriteLine("Game loaded successfully!");
@@ -1104,7 +1033,11 @@ static void SaveGame()
     }
 
     FinishRun(won);
+
 }
+static bool RunGameLoop() { return false; }
+static void DisplayDialogue(string[] lines, string title, string[] art, int a, int b) { }
+static void FinishRun(bool won) { }
 
 }
 

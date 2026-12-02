@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("parabellum")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fdf69140436f7298c175930409c7055552c87b27")]
 [assembly: System.Reflection.AssemblyProductAttribute("parabellum")]
 [assembly: System.Reflection.AssemblyTitleAttribute("parabellum")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
