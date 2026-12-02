@@ -5,14 +5,14 @@ using System.Threading;
 class Parabellum
 {
     const string EncountersList = "encounters.txt"; // list of potential encounters
-    const string SaveFile = "userprogress.csv"; // user savefile, separated by commas ENCOUNTERCOUNT, CLASS, MONEY
+    const string SaveFile = "userprogress.csv"; // user savefile, separated by commas ENCOUNTERCOUNT, CLASS, ITEMCOUNT
     const int ScreenWidth = 80;
     const int TopHeight = 20;
     const int DividerHeight = 1;
     const int BottomHeight = 9;
     const int ScreenHeight = TopHeight + DividerHeight + BottomHeight;
     const int SpriteRows = 8;
-    const int MaxBarWidth = 35;
+    const int MaxBarWidth = 40;
     const int PlayerBarWidth = 20;
     const int MaxWrapLines = 6; // idk if this is required?
     const int TypeDelayMs = 12;
@@ -29,13 +29,8 @@ class Parabellum
     const int GuardBlockPercent = 75;
     const int StartEnergy = 1;
 
-    const int ClassWarrior = 1;
+    const int ClassWarrior = 1; //this could be a boolean
     const int ClassMage = 2;
-
-    const int TypeReward = 0;
-    const int TypeTrap = 1;
-    const int TypeSpecial = 2;
-    const int TypeCombat = 3;
 
     const int ItemPotion = 0;
     const int ItemBomb = 1;
@@ -95,7 +90,6 @@ class Parabellum
     static int[] inventory = new int[ItemCount];
 
     static int encountersDone = 0;
-    static int combatsWon = 0;
     static int totalTurns = 0;
 
     static string[] runLogName = new string[EncountersToBoss + 1];
@@ -541,8 +535,8 @@ class Parabellum
         bool won = RunGameLoop();
         if (won)
         {
-            if (playerClass == ClassWarrior) { WarriorEnding(); }
-            else { MageEnding(); }
+            if (playerClass == ClassWarrior) { WarriorEndingSequence(); }
+            else { MageEndingSequence(); }
         }
         else
         {
@@ -785,7 +779,7 @@ class Parabellum
         Console.WriteLine();
         Console.WriteLine("  Choose your class:");
         Console.WriteLine("    [1] WARRIOR - pick moves from a menu, energy grows every turn.");
-        Console.WriteLine("    [2] MAGE    - type incantations EXACTLY. One typo and you do nothing.");
+        Console.WriteLine("    [2] MAGE    - type incantations EXACTLY. If you mistype you do nothing.");
         int chosenClass = GetPlayerInput("  > ", ClassWarrior, ClassMage);
 
         Console.WriteLine();
@@ -806,7 +800,6 @@ class Parabellum
         inventory[ItemPotion] = 1;
         for (int i = 0; i < poolCount; i++) { encUsed[i] = false; }
         encountersDone = 0;
-        combatsWon = 0;
         totalTurns = 0;
         runLogCount = 0;
     }
@@ -843,5 +836,29 @@ class Parabellum
         OutLine(margin + "+" + new string('-', width) + "+", ConsoleColor.Yellow);
         Console.WriteLine();
         WaitEnter(margin + "[Press ENTER to continue]");
+    }
+    static void endCredits()
+    {
+        
+    }
+    static void WarriorEndingSequence()
+    {
+        for (int i=0 ; i<warriorEndingLines.Length ; i++)
+        {
+            Console.WriteLine(warriorEndingLines[i]);
+            Console.ReadLine();
+            Console.Clear();
+        }
+    }
+    
+    static void MageEndingSequence()
+    {
+        for (int i=0 ; i<mageEndingLines.Length ; i++)
+        {
+            Console.WriteLine(mageEndingLines[i]);
+            Console.ReadLine();
+            Console.Clear();
+        }
+        
     }
 }
